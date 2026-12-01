@@ -107,10 +107,9 @@ fn free(ctx: *anyopaque, memory: []u8, _: Alignment, _: usize) void {
 /// everything in it.
 ///
 /// Like `std.heap.ArenaAllocator`, it is for allocations that die together,
-/// but its blocks can also be freed and resized one at a time, the memory
-/// they free is reused, and any thread can allocate from it and free into
-/// it. Its memory is separate from the automatic arenas', so throwing it
-/// away does not leave holes in long-lived data.
+/// but its blocks can also be freed and resized one at a time, and the
+/// memory they free is reused. Its memory is separate from the automatic
+/// arenas', so throwing it away does not leave holes in long-lived data.
 ///
 /// It bypasses the thread caches, which `reset` and `deinit` could not
 /// reach, so each allocation takes the arena's lock. Free its blocks only

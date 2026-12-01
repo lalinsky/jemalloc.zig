@@ -52,7 +52,6 @@ destroys it with everything still in it. It is for allocations that die
 together, like `std.heap.ArenaAllocator`, but:
 
 - blocks can be freed and resized one at a time, and the memory is reused;
-- it is thread-safe: any thread can allocate from it and free into it;
 - its memory is separate from other arenas', so throwing it away does not
   leave long-lived data fragmented.
 
