@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        zig_version: ['0.17.1']
+        mode: [Debug, ReleaseSafe]
+        override: [false, true]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+        exclude:
+          # Not supported, see build.zig.
+          - os: windows-latest
+            override: true
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Zig
+      uses: mlugg/setup-zig@v2
+      with:
+        version: ${{ matrix.zig_version }}
+
+    - name: Build and test
+      run: zig build test --summary all -Doptimize=${{ matrix.mode }} -Doverride=${{ matrix.override }}
+      timeout-minutes: 15
+
+  # Targets without a runner of their own, under QEMU.
+  qemu:
+    strategy:
+      fail-fast: false
+      matrix:
+        zig_version: ['0.17.1']
+        override: [false, true]
+        target: [x86_64-linux-musl, x86-linux-musl, aarch64-linux-musl, arm-linux-musleabihf, riscv64-linux-musl, powerpc64le-linux-musl, s390x-linux-musl]
+
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Zig
+      uses: mlugg/setup-zig@v2
+      with:
+        version: ${{ matrix.zig_version }}
+
+    - name: Install QEMU
+      run: |
+        sudo apt-get update -q -y
+        sudo apt-get install -q -y qemu-user-static
+
+    - name: Build and test
+      run: zig build test --summary all -fqemu -Dtarget=${{ matrix.target }} -Doverride=${{ matrix.override }}
+      timeout-minutes: 15
+
+  # jemalloc's other configurations, and targets that are only built.
+  config:
+    strategy:
+      fail-fast: false
+      matrix:
+        zig_version: ['0.17.1']
+        flags: ['-Ddebug=true', '-Dsafety-checks=true', '-Dlg-page=16', '-Dtarget=x86_64-freebsd -Demit-test-bin', '-Dtarget=x86_64-netbsd -Demit-test-bin', '-Dtarget=x86_64-freebsd -Demit-test-bin -Doverride=true', '-Dtarget=x86_64-netbsd -Demit-test-bin -Doverride=true']
+
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Zig
+      uses: mlugg/setup-zig@v2
+      with:
+        version: ${{ matrix.zig_version }}
+
+    - name: Build and test
+      run: zig build test --summary all ${{ matrix.flags }}
+      timeout-minutes: 15
