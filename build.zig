@@ -122,7 +122,7 @@ fn generateHeaders(b: *std.Build, t: std.Target, options: Options) std.Build.Laz
         std.debug.panic("-Doverride needs Zig 0.17.1 or newer", .{});
     }
 
-    const version = std.mem.trim(u8, @embedFile("vendor/jemalloc/VERSION"), " \n");
+    const version = std.mem.trim(u8, @embedFile("vendor/jemalloc/VERSION"), &std.ascii.whitespace);
     const wf = b.addWriteFiles();
 
     // Mirrors the platform checks in jemalloc's configure.ac. Functions that
